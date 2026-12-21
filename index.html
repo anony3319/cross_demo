@@ -38,7 +38,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .top a{color:var(--mute);text-decoration:none;font-size:14px;flex:none;padding:6px 0}.top a:hover{color:var(--ink)}.top .brand{color:var(--ours);font:600 16px "Space Grotesk",sans-serif;margin-right:8px}
 @media(max-width:900px){.top{position:static}}
 </style>
-<nav class="top"><div class="wrap"><a class="brand" href="#">CroSS</a><a href="#viewer">Test frames</a><a href="#video">Video</a><a href="#method">Method</a><a href="#results">Results</a><a href="#reproduce">Code and logs</a></div></nav>
+<nav class="top"><div class="wrap"><a class="brand" href="#">CroSS</a><a href="#viewer">Test frames</a><a href="#video">Video</a><a href="#method">Method</a><a href="#results">Results</a><a href="https://github.com/anony3319/Cross/" target="_blank" rel="noopener">Code (GitHub)</a></div></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
   <div>
     <h1>Each camera teaches the other</h1>
     <p class="lede"><b>CroSS</b> (Cross-Sensor Supervision) lets a registered visible and infrared camera pair supervise each other during semi-supervised training. At aligned locations, the features of each camera learn to predict the teacher's features of the other, so every unlabelled pair provides a dense, label-free signal, even where no confident pseudo-label exists. Added to UniMatch, UniMatch V2 and Unbiased Teacher, it improves every setting we evaluate on average, and the deployed network is exactly the framework's own.</p>
-    <div class="links"><a class="btn main" href="#video">Watch the video</a><a class="btn" href="#reproduce">Code and logs</a><a class="btn" href="#cite">BibTeX</a></div>
+    <div class="links"><a class="btn main" href="#video">Watch the video</a><a class="btn" href="https://github.com/anony3319/Cross/" target="_blank" rel="noopener">Code on GitHub</a><a class="btn" href="#reproduce">Data splits and logs</a><a class="btn" href="#cite">BibTeX</a></div>
   </div>
   <div class="nums" id="nums"></div>
 </div></header>
@@ -180,7 +180,7 @@ tr.ours td{background:#ff8a1f14}td.up{color:var(--ours)}td.dn{color:var(--base)}
 
 <section class="band" id="reproduce"><div class="wrap">
   <div><h2>Code, data splits and logs</h2>
-    <p class="sub">The release holds the code for all three frameworks and, for every reported run, its configuration, full training log and single test evaluation, plus every development run.</p>
+    <p class="sub">Repository: <a href="https://github.com/anony3319/Cross/" target="_blank" rel="noopener">github.com/anony3319/Cross</a>. The release holds the code for all three frameworks and, for every reported run, its configuration, full training log and single test evaluation, plus every development run.</p>
     <ul class="plain">
       <li>Whole blocks of consecutive frames held out: on M3FD with guard frames (nearest training frame 11 frames from any test frame), on FMB the official test segments plus validation segments cut the same way.</li>
       <li>Validation for every decision; the test set evaluated once per run, on the final model.</li>
@@ -192,10 +192,11 @@ tr.ours td{background:#ff8a1f14}td.up{color:var(--ours)}td.dn{color:var(--base)}
 
 <section class="band" id="cite"><div class="wrap"><div class="cardhead"><h2>BibTeX</h2><button class="ib" data-copy="bib">Copy</button></div>
 <pre id="bib">@article{cross2026,
-  title   = {Each Camera Teaches the Other: Cross-Sensor Feature Prediction for Semi-Supervised Visible–Infrared Perception},
-  author  = {Anonymous},
+  title   = {Each Camera Teaches the Other: Cross-Sensor Feature Prediction for Semi-Supervised Visible-Infrared Perception},
+  author  = {Pandey, Prashant},
   journal = {Submitted to IEEE Signal Processing Letters},
-  year    = {2026}
+  year    = {2026},
+  url     = {https://github.com/anony3319/Cross/}
 }</pre></div></section>
 
 <footer class="band" style="color:var(--mute);font-size:13.5px"><div class="wrap">Data: FMB (Liu et al., ICCV 2023) and M3FD (Liu et al., CVPR 2022). Frameworks: UniMatch, UniMatch V2, Unbiased Teacher (Detectron2), MixPL. All videos show offline predictions of the reported final models on held-out test frames.</div></footer>

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your Second Camera</title>
+<title>CroSS: Each Camera Teaches the Other</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -54,8 +54,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 </style>
 <header class="band" style="border-top:0"><div class="wrap hero">
   <div>
-    <h1>Your second camera is a free teacher</h1>
-    <p class="lede"><b>CroSS</b> (Cross-Sensor Supervision) lets a robot's visible and infrared cameras supervise each other during semi-supervised training. It is, to our knowledge, the first semi-supervised method in which each camera's features learn to predict the other camera's at every aligned location, and one objective serves both segmentation and detection. Added to UniMatch, UniMatch V2 and Unbiased Teacher, it improves every setting we evaluate, and the network the robot runs is exactly the framework's own.</p>
+    <h1>Each camera teaches the other</h1>
+    <p class="lede"><b>CroSS</b> (Cross-Sensor Supervision) lets a registered visible and infrared camera pair supervise each other during semi-supervised training. At aligned locations, the features of each camera learn to predict the teacher's features of the other, so every unlabelled pair provides a dense, label-free signal, even where no confident pseudo-label exists. Added to UniMatch, UniMatch V2 and Unbiased Teacher, it improves every setting we evaluate on average, and the deployed network is exactly the framework's own.</p>
     <div class="links"><a class="btn main" href="#video">Watch the video</a><a class="btn" href="#reproduce">Code and logs</a><a class="btn" href="#cite">BibTeX</a></div>
   </div>
   <div class="nums" id="nums"></div>
@@ -122,7 +122,7 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 <style>.vgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center}@media(max-width:900px){.vgrid{grid-template-columns:minmax(0,1fr)}}.vid{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000}.vid video{display:block;width:100%;height:auto}</style>
 <section class="band" id="video"><div class="wrap grid2 vgrid">
   <div class="vid"><video controls preload="metadata" playsinline poster="media/poster.jpg" src="media/video.mp4"></video></div>
-  <div><h2>Watch the video</h2><p class="sub">A short tour of CroSS: why a robot's second camera is a free teacher, how the two training terms work, and the baseline and CroSS compared on held-out test frames for segmentation and detection.</p></div>
+  <div><h2>Watch the video</h2><p class="sub">A short tour of CroSS: why a second camera is a free source of supervision, how the two training terms work and why cross-sensor prediction learns the shared scene, and the baseline and CroSS compared on held-out test frames for segmentation and detection.</p></div>
 </div></section>
 
 <style>
@@ -133,11 +133,11 @@ kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-b
 </style>
 <section class="band" id="method"><div class="wrap">
   <h2>Each camera supervises the other</h2>
-  <p class="sub">Semi-supervised frameworks treat a registered visible–infrared pair as one stacked input and learn from unlabelled pairs only through the network's own pseudo-labels. CroSS adds a dense, label-free target from the other camera, at every aligned location of every unlabelled pair, through two loss terms that exist only during training.</p>
-  <div class="mfig"><img src="media/method.webp" alt="Overview of CroSS: cross-sensor prediction between the two cameras, class-level contrast with class queues, and the unchanged deployed network" width="2400" height="919"></div>
+  <p class="sub">Semi-supervised frameworks treat a registered visible–infrared pair as one input and learn from unlabelled pairs only through the network's own predictions, which confidence thresholds discard where they are unreliable. CroSS turns the registration itself into a dense, label-free target, through two loss terms that exist only during training.</p>
+  <div class="mfig"><img src="media/method.webp" alt="Overview of CroSS: cross-sensor prediction between the two cameras at an aligned pixel, and class-level contrast with class Gaussians" width="2400" height="739"></div>
   <div class="steps">
-    <div class="card"><h3><span>1</span>Cross-sensor prediction</h3><p>At every aligned cell, a small predictor maps the student's features of one camera to the EMA teacher's features of the other camera. It needs no labels and no negatives, and a variance hinge prevents collapse. It uses every unlabelled pair, including pixels that pseudo-labelling discards.</p></div>
-    <div class="card"><h3><span>2</span>Class-level contrast</h3><p>Pseudo-labelled regions (segmentation) or RoI features (detection) are pulled towards Gaussian summaries of teacher-verified class keys, with hard negatives mined between similar classes and self-adaptive size thresholds that keep small classes represented.</p></div>
+    <div class="card"><h3><span>1</span>Cross-sensor prediction</h3><p>At aligned cells sampled over the whole image, a small predictor maps the student's features of one camera to the EMA teacher's features of the other camera, in both directions. It needs no labels and no negatives, and a variance hinge prevents collapse. If the two sensors' noise is independent given the scene, the loss splits into an irreducible sensor-specific part and a part that only the shared scene content can lower.</p></div>
+    <div class="card"><h3><span>2</span>Class-level contrast</h3><p>Labelled and pseudo-labelled regions (segmentation) or RoI features (detection) are pulled towards Gaussian summaries of teacher-verified class keys and away from other classes and mined hard negatives, with self-adaptive size thresholds that keep small classes represented.</p></div>
     <div class="card"><h3><span>3</span>Nothing changes at test time</h3><p>Both training heads are discarded, so the deployed networks keep their size and speed: 68.0&nbsp;M parameters for UniMatch, 24.0&nbsp;M for UniMatch V2 and 52.5&nbsp;M for Unbiased Teacher.</p></div>
   </div>
 </div></section>
@@ -168,16 +168,13 @@ tr.ours td{background:#ff8a1f14}td.up{color:var(--ours)}td.dn{color:var(--base)}
   <p class="sub">Held-out test sets, mean of two labelled splits. Each comparison uses the same framework, data, schedule and labelled split; only the training objective differs.</p>
   <div class="grid2" style="margin-top:24px">
     <div class="card"><div class="cardhead"><h3>FMB segmentation, mIoU</h3></div><div class="rows" id="segRows"></div><div class="axis" id="segAxis"></div>
-      <div class="key"><span><i style="background:var(--base)"></i>baseline</span><span><i style="background:var(--ours)"></i>+ CroSS</span><span><i style="border:1px dashed #fff8;background:none"></i>fully supervised DeepLabV3+ (R-101), all labels</span></div></div>
+      <div class="key"><span><i style="background:var(--base)"></i>baseline</span><span><i style="background:var(--ours)"></i>+ CroSS</span></div></div>
     <div class="card"><div class="cardhead"><h3>M3FD detection, 10% labels</h3><div class="seg" id="detMet"></div><div class="seg" id="detSplit"></div></div><div class="rows" id="detRows"></div><div class="axis" id="detAxis"></div>
       <p>Unbiased Teacher: mean of an independent run (A) and a control (B) per split. CroSS: two runs on split 0, one on split 1.</p></div>
-    <div class="card"><h3>CroSS wins every comparison</h3><table id="pairs"></table><p>CroSS is better than Unbiased Teacher in every comparison, in both AP and AP<sub>50</sub>; three of them start from the same burn-in checkpoint.</p></div>
-    <div class="card"><div class="cardhead"><h3>Largest per-class gains</h3><div class="seg" id="clsSel"></div></div><div class="rows" id="clsRows"></div><p id="clsNote"></p></div>
-    <div class="card"><h3>Contribution of each term</h3><table id="abl"></table><p>UniMatch, both sensors, mean of two splits. Each term improves UniMatch on its own. Cross-sensor prediction is the most label-efficient part (+0.83 mIoU at 5% labels), and the full combination is best at 10%.</p></div>
-    <div class="card"><h3>Design choices for detection</h3><div class="rows" id="varRows"></div><p>M3FD split 0 (test), AP<sub>50</sub>, all from the same burn-in checkpoint. Dashed: the Unbiased Teacher control from that checkpoint. The final design is the best, 1.42 AP<sub>50</sub> above the control.</p></div>
-    <div class="card"><h3>Fewer false alarms</h3><div class="rows" id="fpRows"></div><p id="fpNote"></p></div>
-    <div class="card"><h3>Strongest in the dark</h3><div class="rows" id="darkRows"></div><p>Gain of CroSS under normal light and with the visible image darkened to 25% at test time; the darker the scene, the more the second camera helps. Both rows of a pair come from the same re-evaluation of the final models (detection: mean over the run-level comparisons), so the normal-light values differ slightly from the table means.</p></div>
-  </div>
+    <div class="card"><h3>Paired comparisons</h3><table id="pairs"></table><p>Each CroSS run against the Unbiased Teacher run that shares its burn-in checkpoint, and the split-1 CroSS run against the independent run: CroSS is better in all four, in both AP and AP<sub>50</sub>. The two split-0 cross pairs, which share no checkpoint, are listed for completeness.</p></div>
+    <div class="card"><div class="cardhead"><h3>Per-class change</h3><div class="seg" id="clsSel"></div></div><div class="rows" id="clsRows"></div><p id="clsNote"></p></div>
+    <div class="card"><h3>Contribution of each term</h3><table id="abl"></table><p>UniMatch, both sensors, mean of two splits. Each term improves UniMatch on its own. Cross-sensor prediction is the stronger and more label-efficient term: on its own it adds +0.83 mIoU at 5% labels, about a fifth of what doubling the labels brings, and more than the full objective (+0.47); at 10% the full combination is best.</p></div>
+              </div>
   <div class="card" style="margin-top:24px"><h3>Held-out test frames, side by side</h3><p>Visible, infrared, baseline, CroSS and ground truth; UniMatch V2 (top three rows) and Unbiased Teacher (bottom two), split 1.</p><img src="media/fig_qual.webp" alt="Qualitative comparison on test frames by day and by night" style="width:100%;height:auto;border-radius:8px;margin-top:12px;background:#fff" width="1074" height="823"></div>
 </div></section>
 
@@ -187,20 +184,21 @@ tr.ours td{background:#ff8a1f14}td.up{color:var(--ours)}td.dn{color:var(--base)}
     <ul class="plain">
       <li>Whole blocks of consecutive frames held out: on M3FD with guard frames (nearest training frame 11 frames from any test frame), on FMB the official test segments plus validation segments cut the same way.</li>
       <li>Validation for every decision; the test set evaluated once per run, on the final model.</li>
-      <li>Run-level detection comparisons, three of them from a shared burn-in checkpoint.</li>
+      <li>Paired detection comparisons, three of them from a shared burn-in checkpoint.</li>
+      <li>Additional evaluations that are not part of the letter (supervised reference, detection design study, sensor degradation) are released with their logs.</li>
       <li>Exact environments, data splits, commands for every table, and a script that recomputes every number of the paper.</li>
           </ul></div>
 </div></section>
 
 <section class="band" id="cite"><div class="wrap"><div class="cardhead"><h2>BibTeX</h2><button class="ib" data-copy="bib">Copy</button></div>
 <pre id="bib">@article{cross2026,
-  title   = {Your Second Camera Is a Free Teacher: Label-Efficient Cross-Sensor Robot Perception},
+  title   = {Each Camera Teaches the Other: Cross-Sensor Feature Prediction for Semi-Supervised Visible–Infrared Perception},
   author  = {Anonymous},
-  journal = {Under review at IEEE Robotics and Automation Letters},
+  journal = {Submitted to IEEE Signal Processing Letters},
   year    = {2026}
 }</pre></div></section>
 
-<footer class="band" style="color:var(--mute);font-size:13.5px"><div class="wrap">Authors and affiliations withheld for double-anonymous review. Data: FMB (Liu et al., ICCV 2023) and M3FD (Liu et al., CVPR 2022). Frameworks: UniMatch, UniMatch V2, Unbiased Teacher (Detectron2), MixPL. All videos show offline predictions of the reported final models on held-out test frames.</div></footer>
+<footer class="band" style="color:var(--mute);font-size:13.5px"><div class="wrap">Data: FMB (Liu et al., ICCV 2023) and M3FD (Liu et al., CVPR 2022). Frameworks: UniMatch, UniMatch V2, Unbiased Teacher (Detectron2), MixPL. All videos show offline predictions of the reported final models on held-out test frames.</div></footer>
 
 <script>
 {
@@ -216,7 +214,7 @@ const fpa = D.fp.det_s0.fp_a + D.fp.det_s1.fp_a, fpb = D.fp.det_s0.fp_b + D.fp.d
 
 $('#nums').innerHTML = [[sgn(mean(S.vtwo.ours) - mean(S.vtwo.base)), 'mIoU on FMB, UniMatch V2, 10% labels'],
   [sgn(P.mean.AP50 - U.mean.AP50), 'AP<sub>50</sub> on M3FD, Unbiased Teacher'],
-  ['−' + Math.round(100 * (fpa - fpb) / fpa) + '%', 'confident false positives (score ≥ 0.5)'], ['0 ms', 'added at inference, same network']]
+  ['4 / 4', 'paired detection comparisons won, in AP and AP<sub>50</sub>'], ['0 ms', 'added at inference, same network']]
   .map(([b, s]) => `<div class="num"><b>${b}</b><span>${s}</span></div>`).join('');
 
 // ---------- results: segmentation
@@ -225,7 +223,7 @@ const axis = (el, lo, hi, n) => el.innerHTML = Array.from({length: n + 1}, (_, i
 const drawSeg = () => { const lo = 40, hi = 70, pick = a => mean(a);
   const R = [['UniMatch, 5%', S.vfive], ['UniMatch, 10%', S.vten], ['UniMatch V2, 10%', S.vtwo]];
   $('#segRows').innerHTML = R.map(([n, r]) => { const a = pick(r.base), b = pick(r.ours);
-    return `<div class="row"><span>${n}<br><small style="color:var(--mute);font-variant-numeric:tabular-nums">${f2(a)} → ${f2(b)}</small></span><div class="bar"><i class="a" style="width:${pct(a, lo, hi)}%"></i><i class="b" style="width:${pct(b, lo, hi)}%"></i><span class="ref" style="left:${pct(D.sup, lo, hi)}%"></span></div><em style="color:${b > a ? 'var(--ours)' : 'var(--base)'}">${sgn(b - a)}</em></div>`; }).join('');
+    return `<div class="row"><span>${n}<br><small style="color:var(--mute);font-variant-numeric:tabular-nums">${f2(a)} → ${f2(b)}</small></span><div class="bar"><i class="a" style="width:${pct(a, lo, hi)}%"></i><i class="b" style="width:${pct(b, lo, hi)}%"></i></div><em style="color:${b > a ? 'var(--ours)' : 'var(--base)'}">${sgn(b - a)}</em></div>`; }).join('');
   axis($('#segAxis'), lo, hi, 3); };
 drawSeg();
 
@@ -241,36 +239,29 @@ drawDet();
 
 const PR = D.det.pairs, PN = [['s0 fullut-vs-UTlocked', '0', 'UT run A', true], ['s0 full-vs-twin', '0', 'UT run B (control)', true],
   ['s1 full-vs-UT', '1', 'UT run A', false], ['s1 full-vs-twin', '1', 'UT run B (control)', true]];
+const PX = [['0', 'UT run A (cross pair, CroSS from B)', -0.40, 0.59], ['0', 'UT run B (cross pair, CroSS from A)', 0.77, 1.43]];
 $('#pairs').innerHTML = '<tr><th>Split</th><th>compared with</th><th>shared burn-in</th><th>ΔAP</th><th>ΔAP<sub>50</sub></th></tr>' +
-  PN.map(([k, s, w, sh]) => `<tr><td>${s}</td><td style="text-align:left">${w}</td><td>${sh ? '✓' : '—'}</td><td class="up">${sgn(PR[k].AP)}</td><td class="up">${sgn(PR[k].AP50)}</td></tr>`).join('');
+  PN.map(([k, s, w, sh]) => `<tr><td>${s}</td><td style="text-align:left">${w}</td><td>${sh ? '✓' : '—'}</td><td class="up">${sgn(PR[k].AP)}</td><td class="up">${sgn(PR[k].AP50)}</td></tr>`).join('') +
+  PX.map(([s, w, a, b]) => `<tr style="color:var(--mute)"><td>${s}</td><td style="text-align:left">${w}</td><td>—</td><td class="${a > 0 ? 'up' : 'dn'}">${sgn(a)}</td><td class="${b > 0 ? 'up' : 'dn'}">${sgn(b)}</td></tr>`).join('');
 
 // ---------- per class
 let clsK = 'v2';
 const drawCls = () => { let names, d, unit;
   if (clsK === 'det') { names = D.detclass.names; d = names.map((_, i) => D.detclass.ours[i] - D.detclass.base[i]); unit = 'AP'; }
   else { names = D.segclass.names; d = names.map((_, i) => D.segclass[clsK + '_ours'][i] - D.segclass[clsK + '_base'][i]); unit = 'IoU'; }
-  const top = names.map((n, i) => [n, d[i]]).filter(([, v]) => v >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 6), m = Math.max(...top.map(t => t[1]), 1);
-  $('#clsRows').innerHTML = top.map(([n, v]) => `<div class="row" style="gap:8px"><span>${esc(n)}</span><div class="bar" style="height:16px"><i style="top:2px;height:12px;left:0;width:${v / m * 100}%;background:var(--ours)"></i></div><em>+${v.toFixed(1)}</em></div>`).join('');
+  const all = names.map((n, i) => [n, d[i]]).sort((a, b) => b[1] - a[1]), m = Math.max(...all.map(t => Math.abs(t[1])), 1);
+  $('#clsRows').innerHTML = all.map(([n, v]) => `<div class="row" style="gap:8px"><span>${esc(n)}</span><div class="bar" style="height:16px"><span class="mid"></span><i style="top:2px;height:12px;${v >= 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(v) / m * 50}%;background:${v >= 0 ? 'var(--ours)' : 'var(--base)'}"></i></div><em>${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}</em></div>`).join('');
   $('#clsRows').style.gap = '6px';
-  $('#clsNote').textContent = clsK === 'det' ? 'Per-class AP gain on M3FD, mean of two splits: trucks benefit most.' :
-    `Per-class ${unit} gain on FMB, mean of two splits. ${clsK === 'v2' ? 'Large vehicles benefit most: +8.4 IoU for truck and +8.8 for bus.' : 'Sidewalk, person and pole benefit most.'}`;
+  $('#clsNote').textContent = clsK === 'det' ? 'Per-class AP change on M3FD, mean of two splits (orange: gain, blue: loss). Truck gains most; bus drops.' :
+    `Per-class ${unit} change on FMB, mean of two splits, every class (orange: gain, blue: loss). ${clsK === 'v2' ? 'The gain concentrates on truck (+8.4) and bus (+8.8); several classes drop slightly.' : 'Sidewalk, person and pole gain most.'}`;
   segBtns($('#clsSel'), [['v2', 'UniMatch V2'], ['v1', 'UniMatch'], ['det', 'Detection']], clsK, k => { clsK = k; drawCls(); }); };
 drawCls();
 
 // ---------- ablation, variants, fp, wins
 const A = D.abl, ab = [['UniMatch baseline', 'base'], ['+ class-level contrast', 'cls'], ['+ cross-sensor prediction', 'xs'], ['+ both terms (CroSS)', 'both']];
 const best = k => Math.max(...ab.map(([, t]) => +A['abl' + t + k].toFixed(2)));
-$('#abl').innerHTML = '<tr><th></th><th>5% labels</th><th>10% labels</th></tr>' + ab.map(([n, t]) => `<tr class="${t === 'both' ? 'ours' : ''}"><td>${n}</td>` +
+$('#abl').innerHTML = '<tr><th></th><th>5% labels</th><th>10% labels</th></tr>' + ab.map(([n, t]) => `<tr class="${t === 'xs' || t === 'both' ? 'ours' : ''}"><td>${n}</td>` +
   ['five', 'ten'].map(k => { const v = A['abl' + t + k], g = v - A['ablbase' + k]; return `<td>${+v.toFixed(2) === best(k) ? '<b>' + f2(v) + '</b>' : f2(v)}${t === 'base' ? '' : ` <span style="color:var(--ours);font-size:12px">(${sgn(g)})</span>`}</td>`; }).join('') + '</tr>').join('');
-const V = D.var, ctl = V.m3fd_v2pseudo_ctl_p10_s0.AP50, VR = [['CroSS (final)', 'full'], ['class term capped at 0.10', 'fullc10'], ['scale-specific queues', 'fullsc'], ['size target Λ = 0.5', 'fullL5'], ['class term detached', 'fulldh']];
-$('#varRows').innerHTML = VR.map(([n, k]) => { const v = V['m3fd_v2pseudo_' + k + '_p10_s0'].AP50;
-  return `<div class="row"><span>${n}</span><div class="bar"><i class="one" style="width:${pct(v, 37, 42)}%;background:${k === 'full' ? 'var(--ours)' : '#5b6676'}"></i><span class="ref" style="left:${pct(ctl, 37, 42)}%"></span></div><em>${f2(v)}</em></div>`; }).join('');
-$('#fpRows').innerHTML = [['Split 0', D.fp.det_s0], ['Split 1', D.fp.det_s1]].map(([n, f]) => `<div class="row"><span>${n}</span><div class="bar"><i class="a" style="width:${f.fp_a / 34}%"></i><i class="b" style="width:${f.fp_b / 34}%"></i></div><em>−${f.fp_a - f.fp_b}</em></div>`).join('');
-$('#fpNote').textContent = `False positives with score ≥ 0.5 on the 800 M3FD test images, CroSS against Unbiased Teacher run A: ${fpa.toLocaleString('en')} → ${fpb.toLocaleString('en')} (−${Math.round(100 * (fpa - fpb) / fpa)}%), while matching almost exactly as many objects (${(D.fp.det_s0.tp_a + D.fp.det_s1.tp_a).toLocaleString('en')} vs ${(D.fp.det_s0.tp_b + D.fp.det_s1.tp_b).toLocaleString('en')}).`;
-{ const RB = D.robust, g2 = k => RB.seg_v2[k][1] - RB.seg_v2[k][0], gd = k => RB.det_delta[k + '|AP50'];
-  const DR = [['UniMatch V2, normal', g2('full'), 'mIoU', '#5b6676'], ['UniMatch V2, low light', g2('dark'), 'mIoU', 'var(--ours)'], ['Detection, normal', gd('clean'), 'AP<sub>50</sub>', '#5b6676'], ['Detection, low light', gd('vis_dark'), 'AP<sub>50</sub>', 'var(--ours)']];
-  $('#darkRows').innerHTML = DR.map(([n, v, u, c]) => `<div class="row"><span>${n}</span><div class="bar"><i class="one" style="width:${v / 1.6 * 100}%;background:${c}"></i></div><em>+${v.toFixed(2)}</em></div>`).join(''); }
-
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const t = $('#' + b.dataset.copy).textContent;
   Promise.resolve().then(() => navigator.clipboard.writeText(t)).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); }).catch(() => { b.textContent = 'Select and copy'; }); });
 
